@@ -64,7 +64,7 @@ const exhibitHref = index.match(/src="(\/assets\/exhibit\.[0-9a-f]{8}\.js)"/)?.[
 const css = cssHref ? fs.readFileSync(path.join(real.outDir, cssHref.slice(1)), "utf8") : "";
 const katexCss = fs.readFileSync(path.join(real.outDir, "assets", "katex", "katex.min.css"), "utf8");
 
-check(real.posts === 1, "正式构建包含一篇文章");
+check(real.posts === 2, "正式构建包含两篇文章");
 check(index.includes("萃见札记"), "首页有中文名称");
 const archiveHead = index.slice(index.indexOf('class="archive-inner"'), index.indexOf('id="archive-heading"'));
 check(!archiveHead.includes("kicker") && !archiveHead.includes("萃见札记"), "文章区标题上方不再重复眉标");
@@ -77,6 +77,13 @@ check(!index.includes("暂无文章。"), "有文章时不显示空状态");
 check(!index.includes("暂无已发布文章"), "空状态不再解释发布条件");
 check(index.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "首页文章幕露出标题");
 check(index.includes('href="/posts/high-mention-rate-blind-spot/"'), "首页文章链接是站点根路径");
+check(index.includes("提及升了，首选和份额却未必"), "首页列出新文章");
+check(index.includes('href="/posts/mention-rose-preference-share-may-not/"'), "首页链接到新文章");
+{
+  const roseAt = index.indexOf("/posts/mention-rose-preference-share-may-not/");
+  const olderAt = index.indexOf("/posts/high-mention-rate-blind-spot/");
+  check(roseAt !== -1 && olderAt !== -1 && roseAt < olderAt, "首页按日期把新文章排在前面");
+}
 check(!index.includes('class="article-footer"'), "首页不用文章页脚");
 check(!index.includes("本文由"), "首页不出现文章落款");
 check(!index.includes("文稿仓库"), "页面没有文稿仓库入口");
@@ -139,8 +146,10 @@ check(notFound.includes("未找到该页面"), "404 页面存在");
 check(notFound.includes('content="noindex"'), "404 不被索引");
 check(sitemap.includes("<loc>https://essight.github.io/</loc>"), "站点地图包含首页");
 check(sitemap.includes("https://essight.github.io/posts/high-mention-rate-blind-spot/"), "站点地图包含文章");
+check(sitemap.includes("https://essight.github.io/posts/mention-rose-preference-share-may-not/"), "站点地图包含新文章");
 check(feed.includes("<item>"), "订阅源包含文章");
 check(feed.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "订阅源使用文章标题");
+check(feed.includes("提及升了，首选和份额却未必"), "订阅源包含新文章");
 
 const siteVerificationName = "google4fad2d2f12275260.html";
 const siteVerificationPath = path.join(real.outDir, siteVerificationName);
@@ -265,6 +274,98 @@ check(!published.includes("GitHub Actions"), "文章页不提自动构建");
 check(!published.includes("Pull Request"), "文章页不提 Pull Request");
 check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(published), "文章页没有可执行脚本");
 check(published.includes("https://doi.org/10.1037/h0040957"), "参考文献保留 DOI");
+
+const rose = fs.readFileSync(
+  path.join(real.outDir, "posts", "mention-rose-preference-share-may-not", "index.html"),
+  "utf8",
+);
+const roseHead = rose.slice(rose.indexOf('class="article-head"'), rose.indexOf('class="prose"'));
+check(rose.includes('href="https://essight.github.io/posts/mention-rose-preference-share-may-not/"'), "新文章规范地址在 Pages 根路径下");
+check(roseHead.includes('<time datetime="2026-11-30">2026-11-30</time>'), "新文章顶部是发布日期");
+check(roseHead.includes("某媒体广告资源类品牌（匿名）· 2026 年 11 月 21 日至 29 日 · 对照窗 11 月 14 日至 20 日 · 发现与推荐监测题 14 道 · 6 平台等权"), "新文章顶部保留匿名口径");
+check(!roseHead.includes("Essight Tech Team"), "新文章标题区没有作者署名");
+check(!roseHead.includes("撰写"), "新文章标题区没有撰写署名");
+{
+  let cursor = roseHead.indexOf('class="tags"');
+  for (const tag of ["提及率", "首选推荐率", "答案份额", "等权宏观"]) {
+    const at = roseHead.indexOf(`>${tag}</li>`, cursor);
+    check(at > cursor, `新文章标签顺序包含 ${tag}`);
+    cursor = at;
+  }
+}
+for (const piece of [
+  "57.3%",
+  "34.2%",
+  "9.1%",
+  "15.8%",
+  "53.17%（67/126）",
+  "16.28%（7/43）",
+  "0.86%（1/116）",
+  "21.0%",
+  "24.5%",
+  "63.1%",
+  "72.4%",
+  "18.7%",
+  "38.1%",
+  "37.4%",
+  "10.0%",
+  "4.7%",
+  "16.0%",
+  "17.6%",
+  "57.1% → 50.0%",
+  "100% → 100%",
+  "46.7% → 36.8%",
+  "7.7% → 16.4%",
+  "431",
+  "3100",
+  "13.9%",
+]) {
+  check(rose.includes(piece), `新文章保留审定数字 ${piece}`);
+}
+check(rose.includes("我们抽检了 11 月 21 日至 27 日文心一言的 34 条已提及样本"), "34 条抽检停在 11 月 27 日");
+check(rose.includes("34 条样本是 11 月 21 日至 27 日的抽检，不能替代金标复核，也不能直接外推到窗口内其余两日。"), "抽检不外推到其余两日");
+check(rose.includes("不能把 11 月 29 日的高提及写成改写生效"), "不把 11 月 29 日高提及写成改写生效");
+check(!rose.includes("不要把这段说明"), "散点与折线的实现说明没有留在正文");
+check(!rose.includes("不要把这句实现说明"), "对照图实现说明没有留在正文");
+check(!rose.includes("地铁"), "新文章不出现地铁");
+check(!rose.includes("扫地机器人"), "新文章不串入另一篇的客户");
+check((rose.match(/katex-display/g) || []).length === 5, "新文章五则公式都由 KaTeX 渲染");
+check(!rose.includes("$$"), "新文章不再留下原始公式定界符");
+check(rose.includes('id="compare-1-mr" checked'), "新文章对照图默认展示提及率");
+check(!rose.includes('id="compare-1-sov" checked'), "新文章答案份额不是默认项");
+check(rose.includes('style="--v:57.1"') && rose.includes('style="--v:100.0"') && rose.includes('style="--v:7.7"'), "对照图保留一位小数");
+{
+  const chartAt = rose.indexOf('class="compare"');
+  const chart = rose.slice(chartAt, chartAt + 12000);
+  let last = -1;
+  for (const name of ["豆包", "Kimi", "DeepSeek", "千问", "元宝", "文心一言"]) {
+    const at = chart.indexOf(name);
+    check(at > last, `新文章对照图平台顺序包含 ${name}`);
+    last = at;
+  }
+}
+check(rose.includes("横轴为提及率，纵轴为正式首选推荐率。纵轴上限设在 30%，以便读出接近于零的首选率。"), "散点图保留指定图注");
+check(rose.includes("纵轴同为百分数，数值为官方等权宏观。"), "折线图保留指定图注");
+check(rose.includes('class="plot plot-scatter"') && rose.includes('class="plot plot-line"'), "散点图与折线图都已生成");
+{
+  const labels = [...rose.matchAll(/class="plot-xlabel[^"]*"[^>]*>([^<]+)</g)].map((match) => match[1]);
+  for (const day of ["11-21", "11-24", "11-26", "11-29"]) {
+    check(labels.includes(day), `折线横轴标出 ${day}`);
+  }
+  for (const day of ["11-22", "11-23", "11-25", "11-27", "11-28"]) {
+    check(!labels.includes(day), `折线横轴不逐日标出 ${day}`);
+    check(rose.includes(`>${day}<`), `折线数据表仍保留 ${day}`);
+  }
+}
+check((rose.match(/class="article-footer"/g) || []).length === 1, "新文章列里的文末署名只有一处");
+check(
+  rose.includes("萃见智能（Essight）专注于生成式搜索（GEO）监测与数据分析。本文由 Essight Tech Team 撰写。"),
+  "新文章使用模板文末署名",
+);
+check(rose.indexOf('class="article-footer"') < rose.indexOf('class="site-footer"'), "新文章文末署名在站点页脚之前");
+check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(rose), "新文章页没有可执行脚本");
+check(rose.includes("https://doi.org/10.1111/j.2517-6161.1951.tb00088.x"), "新文章参考文献保留 DOI");
+check(!rose.includes("emblem-hero"), "新文章标题区没有装饰图形");
 check(robots.includes("Sitemap: https://essight.github.io/sitemap.xml"), "robots 指向站点地图");
 check(css.includes(".table-wrap"), "样式包含表格容器");
 check(fs.existsSync(path.join(real.outDir, "assets", "favicon.svg")), "图标已输出");
@@ -381,6 +482,92 @@ series:
 `),
   /超出刻度/,
   "拒绝超出刻度的对照图数值",
+);
+
+const scatter = renderMarkdown(`\`\`\`scatter
+xLabel: 提及率
+yLabel: 首选推荐率
+xmax: "100"
+ymax: "30"
+unit: "%"
+caption: 横轴为提及率。
+points:
+  - name: 甲
+    x: "10.0"
+    y: "1.5"
+  - name: 乙
+    x: "80.0"
+    y: "20.0"
+\`\`\`
+`);
+check(scatter.includes('class="plot plot-scatter"'), "散点图生成图形");
+check(scatter.includes(">10.0<") && scatter.includes(">1.5<"), "散点图保留原始数值");
+check(!/<\s*script\b/i.test(scatter), "散点图没有脚本");
+
+expectThrow(
+  () =>
+    renderMarkdown(`\`\`\`scatter
+xLabel: 提及率
+yLabel: 首选
+xmax: "100"
+ymax: "30"
+caption: 注
+points:
+  - name: 甲
+    x: "10"
+    y: "40"
+\`\`\`
+`),
+  /散点图：.*超出刻度/,
+  "拒绝超出纵轴上限的散点",
+);
+
+const line = renderMarkdown(`\`\`\`line
+ymax: "80"
+unit: "%"
+caption: 纵轴同为百分数。
+categories:
+  - "11-21"
+  - "11-22"
+  - "11-23"
+ticks:
+  - "11-21"
+  - "11-23"
+series:
+  - id: mr
+    label: 提及率
+    values: ["53.8", "45.2", "72.4"]
+\`\`\`
+`);
+check(line.includes('class="plot plot-line"'), "折线图生成图形");
+check(line.includes(">72.4<") && line.includes(">45.2<"), "折线图保留原始数值");
+{
+  const labels = [...line.matchAll(/class="plot-xlabel[^"]*"[^>]*>([^<]+)</g)].map((match) => match[1]);
+  check(labels.includes("11-21") && labels.includes("11-23") && !labels.includes("11-22"), "折线图只标出给定日期");
+}
+check(!/<\s*script\b/i.test(line), "折线图没有脚本");
+
+expectThrow(
+  () =>
+    renderMarkdown(`\`\`\`line
+ymax: "80"
+caption: 注
+categories:
+  - "11-21"
+  - "11-22"
+  - "11-23"
+ticks:
+  - "11-21"
+  - "11-22"
+  - "11-23"
+series:
+  - id: mr
+    label: 提及率
+    values: ["10", "20", "30"]
+\`\`\`
+`),
+  /折线图：.*每一个日期/,
+  "拒绝把每一天都标在折线横轴上",
 );
 
 const footnote = renderMarkdown("正文脚注[^note]。\n\n[^note]: 脚注内容。\n");
