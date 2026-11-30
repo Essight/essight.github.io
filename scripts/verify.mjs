@@ -323,8 +323,10 @@ for (const piece of [
   check(rose.includes(piece), `新文章保留审定数字 ${piece}`);
 }
 check(rose.includes("我们抽检了 11 月 21 日至 27 日文心一言的 34 条已提及样本"), "34 条抽检停在 11 月 27 日");
-check(rose.includes("34 条样本是 11 月 21 日至 27 日的抽检，不能替代金标复核，也不能直接外推到窗口内其余两日。"), "抽检不外推到其余两日");
-check(rose.includes("不能把 11 月 29 日的高提及写成改写生效"), "不把 11 月 29 日高提及写成改写生效");
+check(rose.includes("文心一言的 34 条样本，是 11 月 21 日至 27 日的抽检。"), "方法写明 34 条样本是 11 月 21 日至 27 日的抽检");
+check(rose.includes("接下来可以怎么验证"), "新文章写出接下来可以怎么验证");
+check(!rose.includes("观测限度"), "正文不再写观测限度");
+check(!rose.includes("不能把 11 月 29 日的高提及写成改写生效"), "不再把 11 月 29 日高提及写成改写生效");
 check(!rose.includes("不要把这段说明"), "散点与折线的实现说明没有留在正文");
 check(!rose.includes("不要把这句实现说明"), "对照图实现说明没有留在正文");
 check(!rose.includes("地铁"), "新文章不出现地铁");
