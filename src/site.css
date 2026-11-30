@@ -791,6 +791,260 @@ code {
   }
 }
 
+/* Scatter and daily lines. Same type, colors, and caption as the compare chart.
+   Scatter label shift (--shift) is written by the renderer from lib/figures.mjs. */
+.plot {
+  margin: 1.7rem 0 1.8rem;
+  padding: 0;
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  margin: 0 0 0.55rem;
+  color: var(--faint);
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+}
+
+.plot-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.plot-swatch {
+  width: 0.95rem;
+  height: 0.28rem;
+  border-radius: 999px;
+}
+
+.plot-swatch.is-0,
+.plot-dot.is-0 {
+  background: var(--em0);
+}
+
+.plot-swatch.is-1,
+.plot-dot.is-1 {
+  background: var(--gold);
+}
+
+.plot-swatch.is-2,
+.plot-dot.is-2 {
+  background: var(--accent-green);
+}
+
+.plot-swatch.is-3,
+.plot-dot.is-3 {
+  background: var(--ink);
+}
+
+.plot-scale {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.plot-legend:has(.plot-key) .plot-scale {
+  margin-left: auto;
+}
+
+.plot-chart {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  column-gap: 0.45rem;
+  row-gap: 0.4rem;
+}
+
+.plot-ylabels {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.plot-canvas {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  box-shadow: inset 1px -1px 0 color-mix(in srgb, var(--ink) 42%, var(--line));
+}
+
+.plot-scatter .plot-canvas {
+  aspect-ratio: 3 / 2;
+}
+
+.plot-line .plot-canvas {
+  aspect-ratio: 2 / 1;
+}
+
+.plot-xlabels {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  height: 1rem;
+}
+
+.plot-ylabel,
+.plot-xlabel {
+  color: var(--faint);
+  font-size: 0.72rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.plot-ylabel {
+  position: absolute;
+  right: 0;
+  top: var(--p);
+  transform: translateY(-50%);
+}
+
+.plot-ylabel.is-max {
+  transform: translateY(0);
+}
+
+.plot-ylabel.is-min {
+  transform: translateY(-100%);
+}
+
+.plot-xlabel {
+  position: absolute;
+  top: 0;
+  left: var(--p);
+  transform: translateX(-50%);
+}
+
+.plot-xlabel.is-start {
+  transform: none;
+}
+
+.plot-xlabel.is-end {
+  transform: translateX(-100%);
+}
+
+.plot-gridline,
+.plot-mark {
+  position: absolute;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.plot-gridline.is-y {
+  left: 0;
+  right: 0;
+  top: var(--p);
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.plot-gridline.is-x {
+  top: 0;
+  bottom: 0;
+  left: var(--p);
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.plot-mark {
+  bottom: 0;
+  left: var(--x);
+  width: 1px;
+  height: 0.32rem;
+  background: color-mix(in srgb, var(--ink) 32%, var(--line));
+  transform: translateX(-50%);
+}
+
+.plot-canvas svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.plot-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.plot-line.is-0 {
+  color: var(--em0);
+}
+
+.plot-line.is-1 {
+  color: var(--gold);
+}
+
+.plot-line.is-2 {
+  color: var(--accent-green);
+}
+
+.plot-line.is-3 {
+  color: var(--ink);
+}
+
+.plot-dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1.5px var(--bg);
+}
+
+.plot-line .plot-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+}
+
+.plot-name {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: var(--shift);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.plot-caption {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+@media (max-width: 520px) {
+  .plot-legend:has(.plot-key) .plot-scale {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  .plot-line,
+  .plot-dot,
+  .plot-swatch {
+    print-color-adjust: exact;
+  }
+}
+
 .code-block {
   margin: 1.4rem 0 1.6rem;
   background: var(--code-bg);
