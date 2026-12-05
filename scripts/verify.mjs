@@ -91,7 +91,7 @@ check(index.includes('href="/posts/ranking-first-is-not-recommended/"'), "首页
   const roseAt = index.indexOf("/posts/mention-rose-preference-share-may-not/");
   check(rankAt !== -1 && roseAt !== -1 && rankAt < roseAt, "首页按日期把 12 月 3 日文章排在 11 月 30 日文章之前");
 }
-check(index.includes("题目写歪了，监测的就不是可见度"), "首页列出意图空间文章");
+check(index.includes("构建可检验的 GEO 意图空间：从信号准入到基线锁定"), "首页列出意图空间文章");
 check(index.includes('href="/posts/define-verifiable-geo-intent-space/"'), "首页链接到意图空间文章");
 {
   const intentAt = index.indexOf("/posts/define-verifiable-geo-intent-space/");
@@ -167,7 +167,7 @@ check(feed.includes("<item>"), "订阅源包含文章");
 check(feed.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "订阅源使用文章标题");
 check(feed.includes("提及升了，首选和份额却未必"), "订阅源包含新文章");
 check(feed.includes("排在第一，还不等于被推荐"), "订阅源包含首位与首选文章");
-check(feed.includes("题目写歪了，监测的就不是可见度"), "订阅源包含意图空间文章");
+check(feed.includes("构建可检验的 GEO 意图空间：从信号准入到基线锁定"), "订阅源包含意图空间文章");
 
 const siteVerificationName = "google4fad2d2f12275260.html";
 const siteVerificationPath = path.join(real.outDir, siteVerificationName);
@@ -483,10 +483,8 @@ const intent = fs.readFileSync(
 const intentHead = intent.slice(intent.indexOf('class="article-head"'), intent.indexOf('class="prose"'));
 check(intent.includes('href="https://essight.github.io/posts/define-verifiable-geo-intent-space/"'), "意图空间文章规范地址在 Pages 根路径下");
 check(intentHead.includes('<time datetime="2026-12-05">2026-12-05</time>'), "意图空间文章顶部是发布日期");
-check(
-  intentHead.includes("某工业 B2B 交易平台（匿名）· 涵盖信号准入、意图建模、问法映射与锁定前检验四个阶段 · 方法论复盘"),
-  "意图空间文章顶部保留匿名口径",
-);
+check(!intentHead.includes('class="scope"'), "纯方法论文章顶部不显示数据口径");
+check(!intent.includes("平台 B"), "意图空间文章不保留个案代号");
 check(!intentHead.includes("Essight Tech Team"), "意图空间文章标题区没有作者署名");
 check(!intentHead.includes("撰写"), "意图空间文章标题区没有撰写署名");
 {
