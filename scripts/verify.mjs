@@ -64,7 +64,7 @@ const exhibitHref = index.match(/src="(\/assets\/exhibit\.[0-9a-f]{8}\.js)"/)?.[
 const css = cssHref ? fs.readFileSync(path.join(real.outDir, cssHref.slice(1)), "utf8") : "";
 const katexCss = fs.readFileSync(path.join(real.outDir, "assets", "katex", "katex.min.css"), "utf8");
 
-check(real.posts === 3, "正式构建包含三篇文章");
+check(real.posts === 4, "正式构建包含四篇文章");
 check(index.includes("萃见札记"), "首页有中文名称");
 const archiveHead = index.slice(index.indexOf('class="archive-inner"'), index.indexOf('id="archive-heading"'));
 check(!archiveHead.includes("kicker") && !archiveHead.includes("萃见札记"), "文章区标题上方不再重复眉标");
@@ -90,6 +90,13 @@ check(index.includes('href="/posts/ranking-first-is-not-recommended/"'), "首页
   const rankAt = index.indexOf("/posts/ranking-first-is-not-recommended/");
   const roseAt = index.indexOf("/posts/mention-rose-preference-share-may-not/");
   check(rankAt !== -1 && roseAt !== -1 && rankAt < roseAt, "首页按日期把 12 月 3 日文章排在 11 月 30 日文章之前");
+}
+check(index.includes("题目写歪了，监测的就不是可见度"), "首页列出意图空间文章");
+check(index.includes('href="/posts/define-verifiable-geo-intent-space/"'), "首页链接到意图空间文章");
+{
+  const intentAt = index.indexOf("/posts/define-verifiable-geo-intent-space/");
+  const rankAt = index.indexOf("/posts/ranking-first-is-not-recommended/");
+  check(intentAt !== -1 && rankAt !== -1 && intentAt < rankAt, "首页按日期把 12 月 5 日文章排在 12 月 3 日文章之前");
 }
 check(!index.includes('class="article-footer"'), "首页不用文章页脚");
 check(!index.includes("本文由"), "首页不出现文章落款");
@@ -155,10 +162,12 @@ check(sitemap.includes("<loc>https://essight.github.io/</loc>"), "站点地图�
 check(sitemap.includes("https://essight.github.io/posts/high-mention-rate-blind-spot/"), "站点地图包含文章");
 check(sitemap.includes("https://essight.github.io/posts/mention-rose-preference-share-may-not/"), "站点地图包含新文章");
 check(sitemap.includes("https://essight.github.io/posts/ranking-first-is-not-recommended/"), "站点地图包含首位与首选文章");
+check(sitemap.includes("https://essight.github.io/posts/define-verifiable-geo-intent-space/"), "站点地图包含意图空间文章");
 check(feed.includes("<item>"), "订阅源包含文章");
 check(feed.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "订阅源使用文章标题");
 check(feed.includes("提及升了，首选和份额却未必"), "订阅源包含新文章");
 check(feed.includes("排在第一，还不等于被推荐"), "订阅源包含首位与首选文章");
+check(feed.includes("题目写歪了，监测的就不是可见度"), "订阅源包含意图空间文章");
 
 const siteVerificationName = "google4fad2d2f12275260.html";
 const siteVerificationPath = path.join(real.outDir, siteVerificationName);
@@ -466,6 +475,48 @@ check(
 check(rank.indexOf('class="article-footer"') < rank.indexOf('class="site-footer"'), "首位与首选文章文末署名在站点页脚之前");
 check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(rank), "首位与首选文章页没有可执行脚本");
 check(!rank.includes("emblem-hero"), "首位与首选文章标题区没有装饰图形");
+
+const intent = fs.readFileSync(
+  path.join(real.outDir, "posts", "define-verifiable-geo-intent-space", "index.html"),
+  "utf8",
+);
+const intentHead = intent.slice(intent.indexOf('class="article-head"'), intent.indexOf('class="prose"'));
+check(intent.includes('href="https://essight.github.io/posts/define-verifiable-geo-intent-space/"'), "意图空间文章规范地址在 Pages 根路径下");
+check(intentHead.includes('<time datetime="2026-12-05">2026-12-05</time>'), "意图空间文章顶部是发布日期");
+check(
+  intentHead.includes("某工业 B2B 交易平台（匿名）· 涵盖信号准入、意图建模、问法映射与锁定前检验四个阶段 · 方法论复盘"),
+  "意图空间文章顶部保留匿名口径",
+);
+check(!intentHead.includes("Essight Tech Team"), "意图空间文章标题区没有作者署名");
+check(!intentHead.includes("撰写"), "意图空间文章标题区没有撰写署名");
+{
+  let cursor = intentHead.indexOf('class="tags"');
+  for (const tag of ["GEO", "意图建模", "提示词设计", "指标设计"]) {
+    const at = intentHead.indexOf(`>${tag}</li>`, cursor);
+    check(at > cursor, `意图空间文章标签顺序包含 ${tag}`);
+    cursor = at;
+  }
+}
+check(intent.includes('class="katex"'), "意图空间文章行内公式由 KaTeX 渲染");
+check(!intent.includes("钢"), "意图空间文章不出现钢铁商品字样");
+check(!intent.includes("不锈"), "意图空间文章不出现不锈钢字样");
+check(!intent.includes("扫地机器人"), "意图空间文章不串入其他文章客户");
+{
+  const prose = intent.slice(intent.indexOf('class="prose"'), intent.indexOf('id="references-heading"'));
+  check(!prose.includes("参考文献"), "意图空间正文没有另写参考文献");
+  check(!prose.includes("本文由"), "意图空间正文没有另写文末署名");
+}
+check((intent.match(/id="references-heading"/g) || []).length === 1, "意图空间参考文献只由模板生成一处");
+check(intent.includes("https://doi.org/10.1145/792550.792552"), "意图空间参考文献保留 Broder DOI");
+check(intent.includes("https://doi.org/10.1177/001316446002000104"), "意图空间参考文献保留 Cohen DOI");
+check((intent.match(/class="article-footer"/g) || []).length === 1, "意图空间文章文末署名只有一处");
+check(
+  intent.includes("萃见智能（Essight）专注于生成式搜索（GEO）监测与数据分析。本文由 Essight Tech Team 撰写。"),
+  "意图空间文章使用模板文末署名",
+);
+check(intent.indexOf('class="article-footer"') < intent.indexOf('class="site-footer"'), "意图空间文章文末署名在站点页脚之前");
+check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(intent), "意图空间文章页没有可执行脚本");
+check(!intent.includes("emblem-hero"), "意图空间文章标题区没有装饰图形");
 check(robots.includes("Sitemap: https://essight.github.io/sitemap.xml"), "robots 指向站点地图");
 check(css.includes(".table-wrap"), "样式包含表格容器");
 check(fs.existsSync(path.join(real.outDir, "assets", "favicon.svg")), "图标已输出");
