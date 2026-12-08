@@ -9,7 +9,6 @@ tags:
   - 可见度诊断
   - 实证分析
 author: Essight Tech Team
-scope: 某工业 B2B 交易平台（匿名）· 2026 年 12 月 6 日至 8 日 · 30 道无品牌发现题 × 6 平台 × 3 次独立采样（540 条有效回答）· 另引 Vercel × MERJ 生产爬虫遥测
 references:
   - title: Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks
     authors: Lewis, P., Perez, E., Piktus, A., et al.

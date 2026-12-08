@@ -532,10 +532,7 @@ const zeroMention = fs.readFileSync(
 const zeroHead = zeroMention.slice(zeroMention.indexOf('class="article-head"'), zeroMention.indexOf('class="prose"'));
 check(zeroMention.includes('href="https://essight.github.io/posts/diagnosing-zero-mention-in-geo/"'), "零提及归因文章规范地址在 Pages 根路径下");
 check(zeroHead.includes('<time datetime="2026-12-08">2026-12-08</time>'), "零提及归因文章顶部是发布日期");
-check(
-  zeroHead.includes("某工业 B2B 交易平台（匿名）· 2026 年 12 月 6 日至 8 日 · 30 道无品牌发现题 × 6 平台 × 3 次独立采样（540 条有效回答）· 另引 Vercel × MERJ 生产爬虫遥测"),
-  "零提及归因文章顶部保留匿名实证口径",
-);
+check(!zeroHead.includes('class="scope"'), "零提及归因文章顶部不显示数据口径");
 check(!zeroHead.includes("Essight Tech Team"), "零提及归因文章标题区没有作者署名");
 check(!zeroHead.includes("撰写"), "零提及归因文章标题区没有撰写署名");
 {
