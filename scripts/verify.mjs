@@ -64,7 +64,7 @@ const exhibitHref = index.match(/src="(\/assets\/exhibit\.[0-9a-f]{8}\.js)"/)?.[
 const css = cssHref ? fs.readFileSync(path.join(real.outDir, cssHref.slice(1)), "utf8") : "";
 const katexCss = fs.readFileSync(path.join(real.outDir, "assets", "katex", "katex.min.css"), "utf8");
 
-check(real.posts === 4, "正式构建包含四篇文章");
+check(real.posts === 5, "正式构建包含五篇文章");
 check(index.includes("萃见札记"), "首页有中文名称");
 const archiveHead = index.slice(index.indexOf('class="archive-inner"'), index.indexOf('id="archive-heading"'));
 check(!archiveHead.includes("kicker") && !archiveHead.includes("萃见札记"), "文章区标题上方不再重复眉标");
@@ -97,6 +97,13 @@ check(index.includes('href="/posts/define-verifiable-geo-intent-space/"'), "首�
   const intentAt = index.indexOf("/posts/define-verifiable-geo-intent-space/");
   const rankAt = index.indexOf("/posts/ranking-first-is-not-recommended/");
   check(intentAt !== -1 && rankAt !== -1 && intentAt < rankAt, "首页按日期把 12 月 5 日文章排在 12 月 3 日文章之前");
+}
+check(index.includes("零提及的四种来源：GEO 可见度归因与排障协议"), "首页列出零提及归因文章");
+check(index.includes('href="/posts/diagnosing-zero-mention-in-geo/"'), "首页链接到零提及归因文章");
+{
+  const zeroAt = index.indexOf("/posts/diagnosing-zero-mention-in-geo/");
+  const intentAt = index.indexOf("/posts/define-verifiable-geo-intent-space/");
+  check(zeroAt !== -1 && intentAt !== -1 && zeroAt < intentAt, "首页按日期把 12 月 8 日文章排在 12 月 5 日文章之前");
 }
 check(!index.includes('class="article-footer"'), "首页不用文章页脚");
 check(!index.includes("本文由"), "首页不出现文章落款");
@@ -163,11 +170,13 @@ check(sitemap.includes("https://essight.github.io/posts/high-mention-rate-blind-
 check(sitemap.includes("https://essight.github.io/posts/mention-rose-preference-share-may-not/"), "站点地图包含新文章");
 check(sitemap.includes("https://essight.github.io/posts/ranking-first-is-not-recommended/"), "站点地图包含首位与首选文章");
 check(sitemap.includes("https://essight.github.io/posts/define-verifiable-geo-intent-space/"), "站点地图包含意图空间文章");
+check(sitemap.includes("https://essight.github.io/posts/diagnosing-zero-mention-in-geo/"), "站点地图包含零提及归因文章");
 check(feed.includes("<item>"), "订阅源包含文章");
 check(feed.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "订阅源使用文章标题");
 check(feed.includes("提及升了，首选和份额却未必"), "订阅源包含新文章");
 check(feed.includes("排在第一，还不等于被推荐"), "订阅源包含首位与首选文章");
 check(feed.includes("构建可检验的 GEO 意图空间：从信号准入到基线锁定"), "订阅源包含意图空间文章");
+check(feed.includes("零提及的四种来源：GEO 可见度归因与排障协议"), "订阅源包含零提及归因文章");
 
 const siteVerificationName = "google4fad2d2f12275260.html";
 const siteVerificationPath = path.join(real.outDir, siteVerificationName);
@@ -515,6 +524,75 @@ check(
 check(intent.indexOf('class="article-footer"') < intent.indexOf('class="site-footer"'), "意图空间文章文末署名在站点页脚之前");
 check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(intent), "意图空间文章页没有可执行脚本");
 check(!intent.includes("emblem-hero"), "意图空间文章标题区没有装饰图形");
+
+const zeroMention = fs.readFileSync(
+  path.join(real.outDir, "posts", "diagnosing-zero-mention-in-geo", "index.html"),
+  "utf8",
+);
+const zeroHead = zeroMention.slice(zeroMention.indexOf('class="article-head"'), zeroMention.indexOf('class="prose"'));
+check(zeroMention.includes('href="https://essight.github.io/posts/diagnosing-zero-mention-in-geo/"'), "零提及归因文章规范地址在 Pages 根路径下");
+check(zeroHead.includes('<time datetime="2026-12-08">2026-12-08</time>'), "零提及归因文章顶部是发布日期");
+check(
+  zeroHead.includes("某工业 B2B 交易平台（匿名）· 2026 年 12 月 6 日至 8 日 · 30 道无品牌发现题 × 6 平台 × 3 次独立采样（540 条有效回答）· 另引 Vercel × MERJ 生产爬虫遥测"),
+  "零提及归因文章顶部保留匿名实证口径",
+);
+check(!zeroHead.includes("Essight Tech Team"), "零提及归因文章标题区没有作者署名");
+check(!zeroHead.includes("撰写"), "零提及归因文章标题区没有撰写署名");
+{
+  let cursor = zeroHead.indexOf('class="tags"');
+  for (const tag of ["GEO", "零提及归因", "可见度诊断", "实证分析"]) {
+    const at = zeroHead.indexOf(`>${tag}</li>`, cursor);
+    check(at > cursor, `零提及归因文章标签顺序包含 ${tag}`);
+    cursor = at;
+  }
+}
+check((zeroMention.match(/class="compare is-single"/g) || []).length === 2, "零提及归因文章包含两张原生对照图");
+for (const piece of [
+  "31.3%（169/540）",
+  "99 个单元（55.0%）",
+  "79 个（79.8%）",
+  "20 个单元（20.2%）",
+  "50 个单元（27.8%）",
+  "25 次（0.75%）",
+  "40.3%（58/144）",
+  "28.0%（111/396）",
+  "54.2%（13/24）",
+  "10.6%（7/66）",
+  "34.82%",
+  "34.16%",
+  "8.22%",
+  "11.50%",
+  "23.84%",
+  'style="--v:15.25"',
+]) {
+  check(zeroMention.includes(piece), `零提及归因文章保留审定数字 ${piece}`);
+}
+check(zeroMention.includes('class="katex"'), "零提及归因文章行内公式由 KaTeX 渲染");
+check(!zeroMention.includes("钢"), "零提及归因文章不出现钢铁商品字样");
+check(!zeroMention.includes("不锈"), "零提及归因文章不出现不锈钢字样");
+check(!zeroMention.includes("平台 B"), "零提及归因文章不保留个案代号");
+check(!zeroMention.includes("扫地机器人"), "零提及归因文章不串入其他文章客户");
+{
+  const prose = zeroMention.slice(zeroMention.indexOf('class="prose"'), zeroMention.indexOf('id="references-heading"'));
+  check(!prose.includes("参考文献"), "零提及归因正文没有另写参考文献");
+  check(!prose.includes("本文由"), "零提及归因正文没有另写文末署名");
+}
+check((zeroMention.match(/id="references-heading"/g) || []).length === 1, "零提及归因参考文献只由模板生成一处");
+check(zeroMention.includes("https://arxiv.org/abs/2005.11401"), "零提及归因参考文献保留 Lewis arXiv 链接");
+check(zeroMention.includes("https://doi.org/10.1145/3637528.3671900"), "零提及归因参考文献保留 Aggarwal DOI");
+check(zeroMention.includes("https://vercel.com/blog/the-rise-of-the-ai-crawler"), "零提及归因参考文献保留 Vercel 爬虫遥测链接");
+check(
+  zeroMention.includes("https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics"),
+  "零提及归因参考文献保留 Google Search Central JS SEO 链接",
+);
+check((zeroMention.match(/class="article-footer"/g) || []).length === 1, "零提及归因文章文末署名只有一处");
+check(
+  zeroMention.includes("萃见智能（Essight）专注于生成式搜索（GEO）监测与数据分析。本文由 Essight Tech Team 撰写。"),
+  "零提及归因文章使用模板文末署名",
+);
+check(zeroMention.indexOf('class="article-footer"') < zeroMention.indexOf('class="site-footer"'), "零提及归因文章文末署名在站点页脚之前");
+check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(zeroMention), "零提及归因文章页没有可执行脚本");
+check(!zeroMention.includes("emblem-hero"), "零提及归因文章标题区没有装饰图形");
 check(robots.includes("Sitemap: https://essight.github.io/sitemap.xml"), "robots 指向站点地图");
 check(css.includes(".table-wrap"), "样式包含表格容器");
 check(fs.existsSync(path.join(real.outDir, "assets", "favicon.svg")), "图标已输出");
