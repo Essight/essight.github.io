@@ -64,7 +64,7 @@ const exhibitHref = index.match(/src="(\/assets\/exhibit\.[0-9a-f]{8}\.js)"/)?.[
 const css = cssHref ? fs.readFileSync(path.join(real.outDir, cssHref.slice(1)), "utf8") : "";
 const katexCss = fs.readFileSync(path.join(real.outDir, "assets", "katex", "katex.min.css"), "utf8");
 
-check(real.posts === 5, "正式构建包含五篇文章");
+check(real.posts === 6, "正式构建包含六篇文章");
 check(index.includes("萃见札记"), "首页有中文名称");
 const archiveHead = index.slice(index.indexOf('class="archive-inner"'), index.indexOf('id="archive-heading"'));
 check(!archiveHead.includes("kicker") && !archiveHead.includes("萃见札记"), "文章区标题上方不再重复眉标");
