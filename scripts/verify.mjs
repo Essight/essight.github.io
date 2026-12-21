@@ -105,6 +105,13 @@ check(index.includes('href="/posts/diagnosing-zero-mention-in-geo/"'), "首页�
   const intentAt = index.indexOf("/posts/define-verifiable-geo-intent-space/");
   check(zeroAt !== -1 && intentAt !== -1 && zeroAt < intentAt, "首页按日期把 12 月 8 日文章排在 12 月 5 日文章之前");
 }
+check(index.includes("日间品牌名单洗牌：引用链接更替与名单重合度的平台差异"), "首页列出日间品牌名单洗牌文章");
+check(index.includes('href="/posts/adjacent-day-brand-list-citation-turnover/"'), "首页链接到日间品牌名单洗牌文章");
+{
+  const turnoverAt = index.indexOf("/posts/adjacent-day-brand-list-citation-turnover/");
+  const zeroAt = index.indexOf("/posts/diagnosing-zero-mention-in-geo/");
+  check(turnoverAt !== -1 && zeroAt !== -1 && turnoverAt < zeroAt, "首页按日期把 12 月 21 日文章排在 12 月 8 日文章之前");
+}
 check(!index.includes('class="article-footer"'), "首页不用文章页脚");
 check(!index.includes("本文由"), "首页不出现文章落款");
 check(!index.includes("文稿仓库"), "页面没有文稿仓库入口");
@@ -171,12 +178,14 @@ check(sitemap.includes("https://essight.github.io/posts/mention-rose-preference-
 check(sitemap.includes("https://essight.github.io/posts/ranking-first-is-not-recommended/"), "站点地图包含首位与首选文章");
 check(sitemap.includes("https://essight.github.io/posts/define-verifiable-geo-intent-space/"), "站点地图包含意图空间文章");
 check(sitemap.includes("https://essight.github.io/posts/diagnosing-zero-mention-in-geo/"), "站点地图包含零提及归因文章");
+check(sitemap.includes("https://essight.github.io/posts/adjacent-day-brand-list-citation-turnover/"), "站点地图包含日间品牌名单洗牌文章");
 check(feed.includes("<item>"), "订阅源包含文章");
 check(feed.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "订阅源使用文章标题");
 check(feed.includes("提及升了，首选和份额却未必"), "订阅源包含新文章");
 check(feed.includes("排在第一，还不等于被推荐"), "订阅源包含首位与首选文章");
 check(feed.includes("构建可检验的 GEO 意图空间：从信号准入到基线锁定"), "订阅源包含意图空间文章");
 check(feed.includes("零提及的四种来源：GEO 可见度归因与排障协议"), "订阅源包含零提及归因文章");
+check(feed.includes("日间品牌名单洗牌：引用链接更替与名单重合度的平台差异"), "订阅源包含日间品牌名单洗牌文章");
 
 const siteVerificationName = "google4fad2d2f12275260.html";
 const siteVerificationPath = path.join(real.outDir, siteVerificationName);
@@ -590,6 +599,62 @@ check(
 check(zeroMention.indexOf('class="article-footer"') < zeroMention.indexOf('class="site-footer"'), "零提及归因文章文末署名在站点页脚之前");
 check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(zeroMention), "零提及归因文章页没有可执行脚本");
 check(!zeroMention.includes("emblem-hero"), "零提及归因文章标题区没有装饰图形");
+
+const turnover = fs.readFileSync(
+  path.join(real.outDir, "posts", "adjacent-day-brand-list-citation-turnover", "index.html"),
+  "utf8",
+);
+const turnoverHead = turnover.slice(turnover.indexOf('class="article-head"'), turnover.indexOf('class="prose"'));
+check(
+  turnover.includes('href="https://essight.github.io/posts/adjacent-day-brand-list-citation-turnover/"'),
+  "日间品牌名单洗牌文章规范地址在 Pages 根路径下",
+);
+check(turnoverHead.includes('<time datetime="2026-12-21">2026-12-21</time>'), "日间品牌名单洗牌文章顶部是发布日期");
+check(!turnoverHead.includes('class="scope"'), "日间品牌名单洗牌文章顶部不显示数据口径");
+check(!turnoverHead.includes("Essight Tech Team"), "日间品牌名单洗牌文章标题区没有作者署名");
+check(!turnoverHead.includes("撰写"), "日间品牌名单洗牌文章标题区没有撰写署名");
+{
+  let cursor = turnoverHead.indexOf('class="tags"');
+  for (const tag of ["GEO", "品牌名单", "引用链接", "Jaccard", "平台差异"]) {
+    const at = turnoverHead.indexOf(`>${tag}</li>`, cursor);
+    check(at > cursor, `日间品牌名单洗牌文章标签顺序包含 ${tag}`);
+    cursor = at;
+  }
+}
+check((turnover.match(/class="compare is-single"/g) || []).length === 1, "日间品牌名单洗牌文章包含一张原生对照图");
+for (const piece of [
+  "0.685",
+  "0.667",
+  "0.549",
+  "0.177",
+  "0.125（80）",
+  "0.551（39）",
+  "0.654（34）",
+  "0.511（34）",
+  "0.253（114）",
+  "0.747",
+  "0.778（7/9）",
+  'style="--v:0.654"',
+]) {
+  check(turnover.includes(piece), `日间品牌名单洗牌文章保留审定数字 ${piece}`);
+}
+check(turnover.includes('class="katex-display"'), "日间品牌名单洗牌文章块级公式由 KaTeX 渲染");
+check((turnover.match(/class="table-wrap"/g) || []).length === 2, "日间品牌名单洗牌文章包含两张表格");
+{
+  const prose = turnover.slice(turnover.indexOf('class="prose"'), turnover.indexOf('class="article-footer"'));
+  check(!prose.includes("本文由"), "日间品牌名单洗牌正文没有另写文末署名");
+}
+check((turnover.match(/class="article-footer"/g) || []).length === 1, "日间品牌名单洗牌文章文末署名只有一处");
+check(
+  turnover.includes("萃见智能（Essight）专注于生成式搜索（GEO）监测与数据分析。本文由 Essight Tech Team 撰写。"),
+  "日间品牌名单洗牌文章使用模板文末署名",
+);
+check(
+  turnover.indexOf('class="article-footer"') < turnover.indexOf('class="site-footer"'),
+  "日间品牌名单洗牌文章文末署名在站点页脚之前",
+);
+check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(turnover), "日间品牌名单洗牌文章页没有可执行脚本");
+check(!turnover.includes("emblem-hero"), "日间品牌名单洗牌文章标题区没有装饰图形");
 check(robots.includes("Sitemap: https://essight.github.io/sitemap.xml"), "robots 指向站点地图");
 check(css.includes(".table-wrap"), "样式包含表格容器");
 check(fs.existsSync(path.join(real.outDir, "assets", "favicon.svg")), "图标已输出");
