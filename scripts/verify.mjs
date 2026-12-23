@@ -144,6 +144,14 @@ check(!method.includes("不是一次实验的结果"), "证据链不再声明不
 check(index.includes("应当能被观察、被判断"), "首页保留主副句");
 check(method.includes("应当能被观察、被判断"), "方法页序幕保留主副句");
 check(index.includes('href="/feed.xml">订阅</a>'), "页脚保留订阅");
+check(
+  index.includes('href="https://essight.cn/" target="_blank" rel="noopener noreferrer">萃见官网</a>'),
+  "首页页脚包含萃见官网外链",
+);
+check(
+  method.includes('href="https://essight.cn/" target="_blank" rel="noopener noreferrer">萃见官网</a>'),
+  "方法页页脚包含萃见官网外链",
+);
 check(!notFound.includes("文稿仓库"), "404 没有文稿仓库入口");
 check(!notFound.includes("这个地址没有对应的文章或页面"), "404 不再重复说明");
 check(notFound.includes('data-exhibit="lost"'), "404 使用失落一幕");
@@ -322,6 +330,10 @@ check(published.includes("ESSIGHT NOTES · 萃见札记"), "文章页脚有眉�
 check(
   published.includes("萃见智能（Essight）专注于生成式搜索（GEO）监测与数据分析。本文由 Essight Tech Team 撰写。"),
   "文章页脚有统一署名",
+);
+check(
+  published.includes('href="https://essight.cn/" target="_blank" rel="noopener noreferrer">访问萃见官网'),
+  "文章文末署名包含萃见官网外链",
 );
 check(published.includes('class="article-footer"'), "文章页使用文末署名");
 check(published.indexOf('class="article-footer"') < published.indexOf('class="site-footer"'), "文末署名在站点页脚之前");
