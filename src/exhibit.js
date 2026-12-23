@@ -1181,22 +1181,6 @@ void main() {
     });
   }
 
-  /* ---------- tag filter in the archive --------------------------------------------------- */
-
-  const filters = document.querySelector(".filters");
-  if (filters) {
-    filters.hidden = false;
-    filters.addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-tag]");
-      if (!button) return;
-      const tag = button.dataset.tag;
-      filters.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === button ? "true" : "false"));
-      document.querySelectorAll(".post").forEach((post) => {
-        post.hidden = Boolean(tag) && !post.dataset.tags.split("|").includes(tag);
-      });
-    });
-  }
-
   /* ---------- navigation: beats, rail, keys ------------------------------------------------ */
 
   let tween = null;
