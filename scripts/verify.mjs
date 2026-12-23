@@ -64,7 +64,7 @@ const exhibitHref = index.match(/src="(\/assets\/exhibit\.[0-9a-f]{8}\.js)"/)?.[
 const css = cssHref ? fs.readFileSync(path.join(real.outDir, cssHref.slice(1)), "utf8") : "";
 const katexCss = fs.readFileSync(path.join(real.outDir, "assets", "katex", "katex.min.css"), "utf8");
 
-check(real.posts === 6, "正式构建包含六篇文章");
+check(real.posts === 7, "正式构建包含七篇文章");
 check(index.includes("萃见札记"), "首页有中文名称");
 const archiveHead = index.slice(index.indexOf('class="archive-inner"'), index.indexOf('id="archive-heading"'));
 check(!archiveHead.includes("kicker") && !archiveHead.includes("萃见札记"), "文章区标题上方不再重复眉标");
@@ -111,6 +111,13 @@ check(index.includes('href="/posts/adjacent-day-brand-list-citation-turnover/"')
   const turnoverAt = index.indexOf("/posts/adjacent-day-brand-list-citation-turnover/");
   const zeroAt = index.indexOf("/posts/diagnosing-zero-mention-in-geo/");
   check(turnoverAt !== -1 && zeroAt !== -1 && turnoverAt < zeroAt, "首页按日期把 12 月 21 日文章排在 12 月 8 日文章之前");
+}
+check(index.includes("收紧正面判定后，为何部分未见负面会被判为中性"), "首页列出情感判定文章");
+check(index.includes('href="/posts/tightening-positive-sentiment-misses-unseen-negatives/"'), "首页链接到情感判定文章");
+{
+  const sentimentAt = index.indexOf("/posts/tightening-positive-sentiment-misses-unseen-negatives/");
+  const turnoverAt = index.indexOf("/posts/adjacent-day-brand-list-citation-turnover/");
+  check(sentimentAt !== -1 && turnoverAt !== -1 && sentimentAt < turnoverAt, "首页按日期把 12 月 23 日文章排在 12 月 21 日文章之前");
 }
 check(!index.includes('class="article-footer"'), "首页不用文章页脚");
 check(!index.includes("本文由"), "首页不出现文章落款");
@@ -179,6 +186,7 @@ check(sitemap.includes("https://essight.github.io/posts/ranking-first-is-not-rec
 check(sitemap.includes("https://essight.github.io/posts/define-verifiable-geo-intent-space/"), "站点地图包含意图空间文章");
 check(sitemap.includes("https://essight.github.io/posts/diagnosing-zero-mention-in-geo/"), "站点地图包含零提及归因文章");
 check(sitemap.includes("https://essight.github.io/posts/adjacent-day-brand-list-citation-turnover/"), "站点地图包含日间品牌名单洗牌文章");
+check(sitemap.includes("https://essight.github.io/posts/tightening-positive-sentiment-misses-unseen-negatives/"), "站点地图包含情感判定文章");
 check(feed.includes("<item>"), "订阅源包含文章");
 check(feed.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "订阅源使用文章标题");
 check(feed.includes("提及升了，首选和份额却未必"), "订阅源包含新文章");
@@ -186,6 +194,7 @@ check(feed.includes("排在第一，还不等于被推荐"), "订阅源包含首
 check(feed.includes("构建可检验的 GEO 意图空间：从信号准入到基线锁定"), "订阅源包含意图空间文章");
 check(feed.includes("零提及的四种来源：GEO 可见度归因与排障协议"), "订阅源包含零提及归因文章");
 check(feed.includes("日间品牌名单洗牌：引用链接更替与名单重合度的平台差异"), "订阅源包含日间品牌名单洗牌文章");
+check(feed.includes("收紧正面判定后，为何部分未见负面会被判为中性"), "订阅源包含情感判定文章");
 
 const siteVerificationName = "google4fad2d2f12275260.html";
 const siteVerificationPath = path.join(real.outDir, siteVerificationName);
@@ -655,6 +664,99 @@ check(
 );
 check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(turnover), "日间品牌名单洗牌文章页没有可执行脚本");
 check(!turnover.includes("emblem-hero"), "日间品牌名单洗牌文章标题区没有装饰图形");
+
+const sentiment = fs.readFileSync(
+  path.join(real.outDir, "posts", "tightening-positive-sentiment-misses-unseen-negatives", "index.html"),
+  "utf8",
+);
+const sentimentHead = sentiment.slice(sentiment.indexOf('class="article-head"'), sentiment.indexOf('class="prose"'));
+check(
+  sentiment.includes('href="https://essight.github.io/posts/tightening-positive-sentiment-misses-unseen-negatives/"'),
+  "情感判定文章规范地址在 Pages 根路径下",
+);
+check(sentimentHead.includes('<time datetime="2026-12-23">2026-12-23</time>'), "情感判定文章顶部是发布日期");
+check(!sentimentHead.includes('class="scope"'), "情感判定文章顶部不显示数据口径");
+check(!sentimentHead.includes("Essight Tech Team"), "情感判定文章标题区没有作者署名");
+check(!sentimentHead.includes("撰写"), "情感判定文章标题区没有撰写署名");
+{
+  let cursor = sentimentHead.indexOf('class="tags"');
+  for (const tag of ["GEO", "情感判定", "偏差校正", "样本量"]) {
+    const at = sentimentHead.indexOf(`>${tag}</li>`, cursor);
+    check(at > cursor, `情感判定文章标签顺序包含 ${tag}`);
+    cursor = at;
+  }
+}
+for (const piece of [
+  "88.4%",
+  "7.6%",
+  "1.04%",
+  "56.9%",
+  "36.7%",
+  "6.08%",
+  "65.2%",
+  "15.2%",
+  "35.3%",
+  "13.2%",
+  "54.2%",
+  "77.8%",
+  "70.1%",
+  "75.3%",
+  "9/10（90.0%）→ 4/10（40.0%）",
+  "7/9 → 7/9",
+  "2.59%",
+  "15.21%",
+  "1.36%",
+  "14.13%",
+  "0.09%",
+  "13.03%",
+  "10.74%",
+  "8.33%",
+  "3.09%",
+  "0.24%",
+  "0.9896",
+  "0.9392",
+  "10.36%",
+  "60.83%",
+  "3.26%",
+  "15.57%",
+  "[0.63%, 6.91%]",
+  "[6.12%, 29.88%]",
+  "[0.00%, 6.44%]",
+  "[3.42%, 27.00%]",
+  "[12.2%, 73.8%]",
+  "0.966",
+  "288",
+  "456",
+  "45–48",
+  "90–94",
+  "100–104",
+]) {
+  check(sentiment.includes(piece), `情感判定文章保留审定数字 ${piece}`);
+}
+check(sentiment.includes('class="katex-display"'), "情感判定文章块级公式由 KaTeX 渲染");
+check(sentiment.includes('class="katex"'), "情感判定文章行内公式由 KaTeX 渲染");
+check(!sentiment.includes("$$"), "情感判定文章不再留下原始公式定界符");
+check((sentiment.match(/class="table-wrap"/g) || []).length === 4, "情感判定文章包含四张表格");
+check(!sentiment.includes('class="compare'), "情感判定文章保留表格，不改成对照图");
+{
+  const prose = sentiment.slice(sentiment.indexOf('class="prose"'), sentiment.indexOf('id="references-heading"'));
+  check(!prose.includes("参考文献"), "情感判定正文没有另写参考文献");
+  check(!prose.includes("本文由"), "情感判定正文没有另写文末署名");
+  check(!prose.includes("标签："), "情感判定正文没有另写标签");
+}
+check((sentiment.match(/id="references-heading"/g) || []).length === 1, "情感判定参考文献只由模板生成一处");
+check(sentiment.includes("https://arxiv.org/abs/2511.21140"), "情感判定参考文献保留 arXiv 链接");
+check((sentiment.match(/class="article-footer"/g) || []).length === 1, "情感判定文章文末署名只有一处");
+check(
+  sentiment.includes("萃见智能（Essight）专注于生成式搜索（GEO）监测与数据分析。本文由 Essight Tech Team 撰写。"),
+  "情感判定文章使用模板文末署名",
+);
+check(
+  sentiment.indexOf('class="article-footer"') < sentiment.indexOf('class="site-footer"'),
+  "情感判定文章文末署名在站点页脚之前",
+);
+check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(sentiment), "情感判定文章页没有可执行脚本");
+check(!sentiment.includes("emblem-hero"), "情感判定文章标题区没有装饰图形");
 check(robots.includes("Sitemap: https://essight.github.io/sitemap.xml"), "robots 指向站点地图");
 check(css.includes(".table-wrap"), "样式包含表格容器");
 check(fs.existsSync(path.join(real.outDir, "assets", "favicon.svg")), "图标已输出");
