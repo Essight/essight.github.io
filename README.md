@@ -98,7 +98,7 @@ $$
 
 正文里的一级标题 `#` 会显示为小节标题。页面的 `<h1>` 始终是 frontmatter 的 `title`。
 
-两个窗口的对照柱状图用 `compare` 围栏。`categories` 是类别，`windows` 必须是两个窗口名称，`series` 是 1 到 4 个指标。`values` 先按窗口、再按类别排列。`default` 是打开页面时展示的指标 `id`。数值保留原文，`98.0` 不会收成 `98`。刻度默认 0 到 `max`（默认 100）。
+两个窗口的对照柱状图用 `compare` 围栏。`categories` 是类别，`windows` 必须是两个窗口名称，`series` 是 1 到 4 个指标。`values` 先按窗口、再按类别排列。`default` 是打开页面时展示的指标 `id`。数值保留原文，`98.0` 不会收成 `98`。刻度默认 0 到 `max`（默认 100）。可选的 `labels` 与 `values` 同形，用来在柱旁写出「命中/总数（百分比）」这类标注；柱长仍按 `values` 从同一条 0 基线画起。
 
 ```compare
 categories:

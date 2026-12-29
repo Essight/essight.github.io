@@ -452,8 +452,22 @@ body.read {
   }
 
   .has-toc .article-head {
-    grid-column: 2 / 4;
+    grid-column: 1 / 4;
     grid-row: 1;
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 40.5rem) minmax(0, 1fr);
+    column-gap: 3.5rem;
+  }
+
+  .has-toc .article-title {
+    grid-column: 1 / 4;
+  }
+
+  .has-toc .article-summary,
+  .has-toc .article-head .post-meta,
+  .has-toc .article-head .post-scope,
+  .has-toc .article-head .tags {
+    grid-column: 2;
   }
 
   .has-toc .toc {
@@ -634,8 +648,7 @@ code {
 }
 
 .prose table {
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
   border-collapse: collapse;
   font-family: var(--sans);
   font-size: 0.9rem;
@@ -649,6 +662,16 @@ code {
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: baseline;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.prose th[align="right"],
+.prose td[align="right"],
+.prose th[align="center"],
+.prose td[align="center"],
+.prose th:first-child,
+.prose td:first-child {
   white-space: nowrap;
 }
 
@@ -825,6 +848,15 @@ code {
   white-space: nowrap;
 }
 
+/* Longer hit-count labels keep one shared number column so every track still ends at 100%. */
+.compare.has-labels .compare-bar {
+  grid-template-columns: minmax(0, 1fr) 8.8rem;
+}
+
+.compare.has-labels .compare-num {
+  font-size: 0.74rem;
+}
+
 /* One shared label column for every row, sized to the longest platform name. */
 @supports (grid-template-columns: subgrid) {
   .compare-plot {
@@ -878,6 +910,20 @@ code {
 @media (max-width: 520px) {
   .compare-scale {
     margin-left: 0;
+  }
+
+  .compare.has-labels .compare-row {
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    column-gap: 0.65rem;
+  }
+
+  .compare.has-labels .compare-bar {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.12rem;
+  }
+
+  .compare.has-labels .compare-num {
+    text-align: left;
   }
 }
 

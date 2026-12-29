@@ -66,7 +66,7 @@ const exhibitHref = method.match(/src="(\/assets\/exhibit\.[0-9a-f]{8}\.js)"/)?.
 const css = cssHref ? fs.readFileSync(path.join(real.outDir, cssHref.slice(1)), "utf8") : "";
 const katexCss = fs.readFileSync(path.join(real.outDir, "assets", "katex", "katex.min.css"), "utf8");
 
-check(real.posts === 7, "正式构建包含七篇文章");
+check(real.posts === 8, "正式构建包含八篇文章");
 check(index.includes("萃见札记"), "首页有中文名称");
 check(index.includes('<body class="read">'), "首页使用文章列表阅读壳");
 check(index.includes('content="light dark"'), "首页跟随系统深浅色");
@@ -127,6 +127,13 @@ check(index.includes('href="/posts/tightening-positive-sentiment-misses-unseen-n
   const sentimentAt = index.indexOf("/posts/tightening-positive-sentiment-misses-unseen-negatives/");
   const turnoverAt = index.indexOf("/posts/adjacent-day-brand-list-citation-turnover/");
   check(sentimentAt !== -1 && turnoverAt !== -1 && sentimentAt < turnoverAt, "首页按日期把 12 月 23 日文章排在 12 月 21 日文章之前");
+}
+check(index.includes("多平台可见度是单维梯子还是碎片化索引：Rasch 模型检验与预算分配"), "首页列出 Rasch 模型文章");
+check(index.includes('href="/posts/multi-platform-visibility-ladder-or-fragmented-index/"'), "首页链接到 Rasch 模型文章");
+{
+  const raschAt = index.indexOf("/posts/multi-platform-visibility-ladder-or-fragmented-index/");
+  const sentimentAt = index.indexOf("/posts/tightening-positive-sentiment-misses-unseen-negatives/");
+  check(raschAt !== -1 && sentimentAt !== -1 && raschAt < sentimentAt, "首页按日期把 12 月 29 日文章排在 12 月 23 日文章之前");
 }
 check(!index.includes('class="article-footer"'), "首页不用文章页脚");
 check(!index.includes("本文由"), "首页不出现文章落款");
@@ -210,6 +217,7 @@ check(sitemap.includes("https://essight.github.io/posts/define-verifiable-geo-in
 check(sitemap.includes("https://essight.github.io/posts/diagnosing-zero-mention-in-geo/"), "站点地图包含零提及归因文章");
 check(sitemap.includes("https://essight.github.io/posts/adjacent-day-brand-list-citation-turnover/"), "站点地图包含日间品牌名单洗牌文章");
 check(sitemap.includes("https://essight.github.io/posts/tightening-positive-sentiment-misses-unseen-negatives/"), "站点地图包含情感判定文章");
+check(sitemap.includes("https://essight.github.io/posts/multi-platform-visibility-ladder-or-fragmented-index/"), "站点地图包含 Rasch 模型文章");
 check(feed.includes("<item>"), "订阅源包含文章");
 check(feed.includes("高提及率的盲区：从一组 95%+ 的 GEO 监测样本说起"), "订阅源使用文章标题");
 check(feed.includes("提及升了，首选和份额却未必"), "订阅源包含新文章");
@@ -218,6 +226,7 @@ check(feed.includes("构建可检验的 GEO 意图空间：从信号准入到基
 check(feed.includes("零提及的四种来源：GEO 可见度归因与排障协议"), "订阅源包含零提及归因文章");
 check(feed.includes("日间品牌名单洗牌：引用链接更替与名单重合度的平台差异"), "订阅源包含日间品牌名单洗牌文章");
 check(feed.includes("收紧正面判定后，为何部分未见负面会被判为中性"), "订阅源包含情感判定文章");
+check(feed.includes("多平台可见度是单维梯子还是碎片化索引：Rasch 模型检验与预算分配"), "订阅源包含 Rasch 模型文章");
 
 const siteVerificationName = "google4fad2d2f12275260.html";
 const siteVerificationPath = path.join(real.outDir, siteVerificationName);
@@ -784,6 +793,91 @@ check(
 );
 check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(sentiment), "情感判定文章页没有可执行脚本");
 check(!sentiment.includes("emblem-hero"), "情感判定文章标题区没有装饰图形");
+
+const rasch = fs.readFileSync(
+  path.join(real.outDir, "posts", "multi-platform-visibility-ladder-or-fragmented-index", "index.html"),
+  "utf8",
+);
+const raschHead = rasch.slice(rasch.indexOf('class="article-head"'), rasch.indexOf('class="prose"'));
+check(
+  rasch.includes('href="https://essight.github.io/posts/multi-platform-visibility-ladder-or-fragmented-index/"'),
+  "Rasch 模型文章规范地址在 Pages 根路径下",
+);
+check(raschHead.includes('<time datetime="2026-12-29">2026-12-29</time>'), "Rasch 模型文章顶部是发布日期");
+check(!raschHead.includes('class="scope"'), "Rasch 模型文章顶部不显示数据口径");
+check(!raschHead.includes("Essight Tech Team"), "Rasch 模型文章标题区没有作者署名");
+check(!raschHead.includes("撰写"), "Rasch 模型文章标题区没有撰写署名");
+check(!raschHead.includes("萃见札记"), "Rasch 模型文章标题区不重复专栏名");
+{
+  let cursor = raschHead.indexOf('class="tags"');
+  for (const tag of ["GEO监测", "Rasch模型", "多平台分析", "预算分配"]) {
+    const at = raschHead.indexOf(`>${tag}</li>`, cursor);
+    check(at > cursor, `Rasch 模型文章标签顺序包含 ${tag}`);
+    cursor = at;
+  }
+}
+check((rasch.match(/class="compare is-single has-labels"/g) || []).length === 1, "Rasch 模型文章包含一张带命中标注的对照图");
+check(rasch.includes("某技术服务平台") && rasch.includes("某租车 SaaS 品牌"), "Rasch 模型对照图保留双品牌图例");
+for (const piece of [
+  "17/348（4.9%）",
+  "12/348（3.4%）",
+  "9/348（2.6%）",
+  "39/348（11.2%）",
+  "31/348（8.9%）",
+  "86/348（24.7%）",
+  "37/140（26.4%）",
+  "11/140（7.9%）",
+  "14/140（10.0%）",
+  "15/140（10.7%）",
+  "34/140（24.3%）",
+  "5/140（3.6%）",
+  'style="--v:4.9"',
+  'style="--v:26.4"',
+  'style="--v:24.7"',
+  'style="--v:3.6"',
+  "243.26",
+  "207.73",
+  "147.37",
+  "162.68",
+  "A1 · 平台合规与正规性选型",
+  "A9 · 企业批量采购价格优势选型",
+  "B1 · 多渠道接单与平台对接能力",
+  "B8 · 延迟违章记录关联历史订单查询",
+  "16/210",
+  "9/144",
+]) {
+  check(rasch.includes(piece), `Rasch 模型文章保留审定数字 ${piece}`);
+}
+{
+  const names = ["豆包", "Kimi", "DeepSeek", "千问", "元宝", "文心一言"];
+  let last = rasch.indexOf('class="compare-plot"');
+  for (const name of names) {
+    const at = rasch.indexOf(`<div class="compare-name">${name}</div>`, last);
+    check(at > last, `Rasch 模型对照图平台顺序包含 ${name}`);
+    last = at;
+  }
+}
+check((rasch.match(/katex-display/g) || []).length === 3, "Rasch 模型文章三则块级公式都由 KaTeX 渲染");
+check(rasch.includes('class="katex"'), "Rasch 模型文章行内公式由 KaTeX 渲染");
+check(!rasch.includes("$$"), "Rasch 模型文章不再留下原始公式定界符");
+check(!rasch.includes("$p &lt; 0.001$") && !rasch.includes("$|z|$"), "Rasch 模型文章没有裸露的行内公式源码");
+check((rasch.match(/class="table-wrap"/g) || []).length === 6, "Rasch 模型文章包含六张表格");
+{
+  const prose = rasch.slice(rasch.indexOf('class="prose"'), rasch.indexOf('class="article-footer"'));
+  check(!prose.includes("本文由"), "Rasch 模型正文没有另写文末署名");
+  check(!prose.includes("[CHART:"), "Rasch 模型正文没有留下图表占位符");
+}
+check((rasch.match(/class="article-footer"/g) || []).length === 1, "Rasch 模型文章文末署名只有一处");
+check(
+  rasch.includes("萃见智能（Essight）专注于生成式搜索（GEO）监测与数据分析。本文由 Essight Tech Team 撰写。"),
+  "Rasch 模型文章使用模板文末署名",
+);
+check(
+  rasch.indexOf('class="article-footer"') < rasch.indexOf('class="site-footer"'),
+  "Rasch 模型文章文末署名在站点页脚之前",
+);
+check(!/<\s*script(?![^>]*type="application\/ld\+json")/i.test(rasch), "Rasch 模型文章页没有可执行脚本");
+check(!rasch.includes("emblem-hero"), "Rasch 模型文章标题区没有装饰图形");
 check(robots.includes("Sitemap: https://essight.github.io/sitemap.xml"), "robots 指向站点地图");
 check(css.includes(".table-wrap"), "样式包含表格容器");
 check(fs.existsSync(path.join(real.outDir, "assets", "favicon.svg")), "图标已输出");
@@ -806,6 +900,11 @@ check(inline.includes("拟合优度"), "行内公式保留中文");
 const currency = renderMarkdown("费用为 $5 到 $10 美元。");
 check(!currency.includes("katex"), "金额区间不当作公式");
 check(currency.includes("$5"), "金额文本保留");
+
+const spacedCompare = renderMarkdown("bootstrap $p < 0.001$，并按 $|z|$ 排列。");
+check(spacedCompare.includes('class="katex"'), "带空格的比较式与绝对值行内公式由 KaTeX 渲染");
+check(!spacedCompare.includes("$p"), "比较式不再留下美元定界符");
+check(!spacedCompare.includes("$|z|$"), "绝对值不再留下美元定界符");
 
 const display = renderMarkdown("$$\n\\\\hat{\\\\beta}=(X^{\\\\top}X)^{-1}X^{\\\\top}y\n$$\n");
 check(display.includes("katex-display"), "块级公式使用 display 模式");
@@ -870,6 +969,32 @@ series:
 `);
 check(chart.includes(">98.0<"), "对照图保留末尾的 0");
 check(chart.includes(">100.0<"), "对照图保留 100.0");
+
+const labeledChart = renderMarkdown(`\`\`\`compare
+categories:
+  - 甲
+  - 乙
+windows:
+  - 品牌甲
+  - 品牌乙
+max: "100"
+unit: "%"
+default: mention
+series:
+  - id: mention
+    label: 提及率
+    caption: 标注命中次数。
+    values:
+      - ["4.9", "24.7"]
+      - ["26.4", "3.6"]
+    labels:
+      - ["17/348（4.9%）", "86/348（24.7%）"]
+      - ["37/140（26.4%）", "5/140（3.6%）"]
+\`\`\`
+`);
+check(labeledChart.includes('class="compare is-single has-labels"'), "对照图在提供标注时加上 has-labels");
+check(labeledChart.includes(">17/348（4.9%）<"), "对照图柱旁写出命中次数标注");
+check(labeledChart.includes('style="--v:4.9"'), "对照图柱长仍按百分比绘制");
 check(chart.includes('type="radio"'), "对照图用单选切换");
 check(chart.includes('id="compare-1-mr" checked'), "对照图尊重 default");
 check(!chart.includes('id="compare-1-err" checked'), "未选中的指标没有 checked");
